@@ -31,7 +31,9 @@ entries under the version and release date, leaving an `Unreleased` section.
 Repeat `make check` and `make build` and review the final diff.
 
 If a container is part of the release, run `make podman-build` and verify the
-demonstration endpoint and `/openapi.json` using `make podman-run`.
+dataset catalog, national summary, provider pagination, demonstration endpoint
+and `/openapi.json` using `make podman-run`. Check the image contains the intended
+monthly snapshots. Wheel deployments must configure `SQUAD_NHS_DATA_DIR` separately.
 
 After the approved release change is merged, tag the reviewed commit:
 
