@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Original November 2026 MSitAE CSV snapshot and a monthly data storage convention.
+- Machine-readable column, provenance, timing and aggregation metadata, with
+  dataset consistency tests and guidance for adding future months.
 - Python 3.13 FastAPI application with typed Pydantic demonstration responses.
 - Deterministic `GET /api/v1/demo/indicator`, Swagger UI and OpenAPI definition.
 - Endpoint and generated API contract tests using pytest.

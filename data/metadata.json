@@ -1,0 +1,411 @@
+{
+  "metadata_version": "1.0.0",
+  "dataset": {
+    "id": "nhs-england-monthly-ae",
+    "title": "A&E Attendances and Emergency Admissions Monthly Return",
+    "publisher": "NHS England",
+    "collection": "MSitAE",
+    "frequency": "monthly",
+    "geography": "England",
+    "granularity": "Reporting organisation aggregates, with a national TOTAL summary row",
+    "description": "Published monthly aggregate return, not patient-level ECDS data. Counts are not percentages.",
+    "publication_page": "https://www.england.nhs.uk/statistics/statistical-work-areas/ae-waiting-times-and-activity/ae-attendances-and-emergency-admissions-2026-27/",
+    "guidance": {
+      "title": "A&E Attendances and Emergency Admissions Monthly Return Definitions",
+      "version": "5.0",
+      "date": "2020-08",
+      "url": "https://www.england.nhs.uk/statistics/wp-content/uploads/sites/2/2025/11/AE-Attendances-Emergency-Definitions-v5.0-final-August-2020.pdf",
+      "guidance_page": "https://www.england.nhs.uk/statistics/statistical-work-areas/ae-waiting-times-and-activity/"
+    },
+    "unavailable_information": [
+      "Patient demographics",
+      "Patient diagnoses",
+      "Individual patient journeys",
+      "Precise attendance disposal breakdowns"
+    ]
+  },
+  "storage": {
+    "resource_paths_relative_to": "data/metadata.json",
+    "path_pattern": "monthly/YYYY-MM.csv",
+    "encoding": "utf-8",
+    "format": "csv",
+    "delimiter": ",",
+    "header": true,
+    "preserve_source_bytes": true,
+    "missing_numeric_values": "Not allowed in the stored resources; do not silently replace missing counts with zero.",
+    "schema_change_policy": "Review changes to source columns and reporting definitions, update fields and increment metadata_version before adding a changed schema."
+  },
+  "resources": [
+    {
+      "path": "monthly/2026-11.csv",
+      "period": "2026-11",
+      "period_value": "MSitAE-NOVEMBER-2026",
+      "release_date": "2026-12-10",
+      "source_url": "https://www.england.nhs.uk/statistics/wp-content/uploads/sites/2/2026/12/November-2026-CSV-Y76asW.csv",
+      "commentary_url": "https://www.england.nhs.uk/statistics/wp-content/uploads/sites/2/2026/12/Statistical-commentary-November-2026-SQ21fr.pdf",
+      "sha256": "1ea81cd73d6d31a9e5e8541826113577e8da4749a76385a19c8424d29026f934",
+      "provider_row_count": 191,
+      "summary_row_count": 1,
+      "expected_aggregates": {
+        "total_attendances": 2470936,
+        "booked_attendances": 76125,
+        "attendances_over_4_hours": 667153,
+        "attendances_within_4_hours": 1803783,
+        "attendances_within_4_hours_percentage": 73.0,
+        "total_emergency_admissions": 545583,
+        "dta_delays_over_4_hours": 144599
+      }
+    }
+  ],
+  "rows": {
+    "provider_primary_key": ["Period", "Org Code"],
+    "summary": {
+      "selector": {"field": "Org Code", "equals": "TOTAL"},
+      "identifier_values": {
+        "Period": "TOTAL",
+        "Org Code": "TOTAL",
+        "Parent Org": "TOTAL",
+        "Org name": "TOTAL"
+      },
+      "role": "national_total",
+      "include_in_provider_sums": false,
+      "validation": "Each numeric TOTAL value must equal the sum of the provider rows for the same field."
+    }
+  },
+  "department_types": {
+    "type_1": "Consultant-led major 24-hour emergency department with resuscitation facilities.",
+    "type_2": "Consultant-led single-specialty emergency department.",
+    "other": "Type 3 urgent treatment centres and qualifying legacy minor injury units, urgent care centres and walk-in centres."
+  },
+  "reporting_rules": {
+    "ordinary_attendances": "Exclude booked appointments. Include unplanned attendances whether admitted or not, and unplanned follow-ups. Exclude planned follow-ups and telephone, video or internet consultations.",
+    "booked_attendances": "Count booked appointments actually attended, for example NHS111 or GP bookings. Exclude nonattendance and planned follow-ups.",
+    "attendance_categories": "The three ordinary and three booked attendance categories are additive, not overlapping subsets.",
+    "period_allocation": "An attendance spanning midnight or month end is counted in the later departure period.",
+    "streaming": "Streaming between departments on the same site counts only the final department and retains first arrival. SDEC streamed on arrival is not an A&E attendance; A&E care followed by SDEC counts with the clock stopped at transfer.",
+    "ordinary_clock_start": "Arrival; for ambulance arrivals, handover or arrival plus 15 minutes, whichever is earlier.",
+    "booked_clock_start": "Appointment time, or actual arrival if late; if the appointment begins before the booked time, commencement is the clock start.",
+    "clock_end": "Admission is actual departure or transfer of care from ED, not decision to admit. Transfer ends at actual departure. Discharge ends when the clinical episode is finished unless awaiting hospital-arranged transport or social support, when actual departure applies; waiting for family or private transport is excluded after the clinical episode.",
+    "over_4_hours": {
+      "minimum_seconds": 14401,
+      "description": "More than 04:00:00, beginning at 04:00:01. Each breach field corresponds only to its matching ordinary or booked attendance field."
+    },
+    "dta_clock": "Starts at the recorded decision to admit or completion of necessary A&E treatment, whichever is later; ends at admission or qualifying departure. This is not a 12-hour wait measured from arrival.",
+    "dta_bands": "The 4-12 hour and over-12 hour DTA bands are disjoint; add both for all DTA delays exceeding four hours. The raw '12+ hrs' header does not include exactly 12:00:00.",
+    "emergency_admissions_via_ae": "Emergency admission via the same healthcare provider's own A&E department, admission method code 21.",
+    "other_emergency_admissions": "Emergency admissions not via any ED of the same provider: GP (22), bed bureau (23), outpatient consultant (24), mental health crisis team (25), other (28), other-provider A&E (2A), emergency transfer (2B), intended home birth (2C), and other (2D). Not a subset of Other A&E department.",
+    "disclosure": "Use the published MSitAE counts unchanged. Do not apply supplementary ECDS suppression, rounding or 100-attendance rules."
+  },
+  "fields": [
+    {
+      "name": "Period",
+      "type": "string",
+      "description": "MSitAE reporting month token; the national summary uses TOTAL instead.",
+      "constraints": {"required": true}
+    },
+    {
+      "name": "Org Code",
+      "type": "string",
+      "description": "Reporting provider identifier. NHS trust codes are normally three characters, but longer identifiers for other providers are valid; TOTAL identifies the national summary.",
+      "constraints": {"required": true}
+    },
+    {
+      "name": "Parent Org",
+      "type": "string",
+      "description": "NHS England region as shown in this publication; TOTAL for the national summary.",
+      "constraints": {"required": true}
+    },
+    {
+      "name": "Org name",
+      "type": "string",
+      "description": "Name of the reporting organisation; TOTAL for the national summary.",
+      "constraints": {"required": true}
+    },
+    {
+      "name": "A&E attendances Type 1",
+      "type": "integer",
+      "description": "Ordinary, non-booked attendances at Type 1 departments.",
+      "unit": "attendances",
+      "group": "ordinary_attendances",
+      "department_type": "type_1",
+      "constraints": {"required": true, "minimum": 0}
+    },
+    {
+      "name": "A&E attendances Type 2",
+      "type": "integer",
+      "description": "Ordinary, non-booked attendances at Type 2 departments.",
+      "unit": "attendances",
+      "group": "ordinary_attendances",
+      "department_type": "type_2",
+      "constraints": {"required": true, "minimum": 0}
+    },
+    {
+      "name": "A&E attendances Other A&E Department",
+      "type": "integer",
+      "description": "Ordinary, non-booked attendances at Other A&E departments.",
+      "unit": "attendances",
+      "group": "ordinary_attendances",
+      "department_type": "other",
+      "constraints": {"required": true, "minimum": 0}
+    },
+    {
+      "name": "A&E attendances Booked Appointments Type 1",
+      "type": "integer",
+      "description": "Booked appointments actually attended at Type 1 departments; additional to ordinary attendances.",
+      "unit": "attendances",
+      "group": "booked_attendances",
+      "department_type": "type_1",
+      "constraints": {"required": true, "minimum": 0}
+    },
+    {
+      "name": "A&E attendances Booked Appointments Type 2",
+      "type": "integer",
+      "description": "Booked appointments actually attended at Type 2 departments; additional to ordinary attendances.",
+      "unit": "attendances",
+      "group": "booked_attendances",
+      "department_type": "type_2",
+      "constraints": {"required": true, "minimum": 0}
+    },
+    {
+      "name": "A&E attendances Booked Appointments Other Department",
+      "type": "integer",
+      "description": "Booked appointments actually attended at Other A&E departments; additional to ordinary attendances.",
+      "unit": "attendances",
+      "group": "booked_attendances",
+      "department_type": "other",
+      "constraints": {"required": true, "minimum": 0}
+    },
+    {
+      "name": "Attendances over 4hrs Type 1",
+      "type": "integer",
+      "description": "Ordinary Type 1 attendances exceeding four hours under the ordinary attendance clock.",
+      "unit": "attendances",
+      "group": "ordinary_over_4_hours",
+      "department_type": "type_1",
+      "attendance_field": "A&E attendances Type 1",
+      "constraints": {"required": true, "minimum": 0}
+    },
+    {
+      "name": "Attendances over 4hrs Type 2",
+      "type": "integer",
+      "description": "Ordinary Type 2 attendances exceeding four hours under the ordinary attendance clock.",
+      "unit": "attendances",
+      "group": "ordinary_over_4_hours",
+      "department_type": "type_2",
+      "attendance_field": "A&E attendances Type 2",
+      "constraints": {"required": true, "minimum": 0}
+    },
+    {
+      "name": "Attendances over 4hrs Other Department",
+      "type": "integer",
+      "description": "Ordinary Other A&E attendances exceeding four hours under the ordinary attendance clock.",
+      "unit": "attendances",
+      "group": "ordinary_over_4_hours",
+      "department_type": "other",
+      "attendance_field": "A&E attendances Other A&E Department",
+      "constraints": {"required": true, "minimum": 0}
+    },
+    {
+      "name": "Attendances over 4hrs Booked Appointments Type 1",
+      "type": "integer",
+      "description": "Booked Type 1 attendances exceeding four hours under the booked attendance clock.",
+      "unit": "attendances",
+      "group": "booked_over_4_hours",
+      "department_type": "type_1",
+      "attendance_field": "A&E attendances Booked Appointments Type 1",
+      "constraints": {"required": true, "minimum": 0}
+    },
+    {
+      "name": "Attendances over 4hrs Booked Appointments Type 2",
+      "type": "integer",
+      "description": "Booked Type 2 attendances exceeding four hours under the booked attendance clock.",
+      "unit": "attendances",
+      "group": "booked_over_4_hours",
+      "department_type": "type_2",
+      "attendance_field": "A&E attendances Booked Appointments Type 2",
+      "constraints": {"required": true, "minimum": 0}
+    },
+    {
+      "name": "Attendances over 4hrs Booked Appointments Other Department",
+      "type": "integer",
+      "description": "Booked Other A&E attendances exceeding four hours under the booked attendance clock.",
+      "unit": "attendances",
+      "group": "booked_over_4_hours",
+      "department_type": "other",
+      "attendance_field": "A&E attendances Booked Appointments Other Department",
+      "constraints": {"required": true, "minimum": 0}
+    },
+    {
+      "name": "Patients who have waited 4-12 hs from DTA to admission",
+      "type": "integer",
+      "description": "Patients with a DTA-clock delay from 04:00:01 through 12:00:00 inclusive.",
+      "unit": "patients",
+      "group": "dta_delays",
+      "interval": {"clock": "dta", "minimum_seconds": 14401, "maximum_seconds": 43200},
+      "constraints": {"required": true, "minimum": 0}
+    },
+    {
+      "name": "Patients who have waited 12+ hrs from DTA to admission",
+      "type": "integer",
+      "description": "Patients with a DTA-clock delay of at least 12:00:01, not exactly 12 hours and not measured from arrival.",
+      "unit": "patients",
+      "group": "dta_delays",
+      "interval": {"clock": "dta", "minimum_seconds": 43201, "maximum_seconds": null},
+      "constraints": {"required": true, "minimum": 0}
+    },
+    {
+      "name": "Emergency admissions via A&E - Type 1",
+      "type": "integer",
+      "description": "Emergency admissions via the same provider's Type 1 ED, admission method code 21.",
+      "unit": "admissions",
+      "group": "emergency_admissions",
+      "department_type": "type_1",
+      "constraints": {"required": true, "minimum": 0}
+    },
+    {
+      "name": "Emergency admissions via A&E - Type 2",
+      "type": "integer",
+      "description": "Emergency admissions via the same provider's Type 2 ED, admission method code 21.",
+      "unit": "admissions",
+      "group": "emergency_admissions",
+      "department_type": "type_2",
+      "constraints": {"required": true, "minimum": 0}
+    },
+    {
+      "name": "Emergency admissions via A&E - Other A&E department",
+      "type": "integer",
+      "description": "Emergency admissions via the same provider's Other A&E ED, admission method code 21.",
+      "unit": "admissions",
+      "group": "emergency_admissions",
+      "department_type": "other",
+      "constraints": {"required": true, "minimum": 0}
+    },
+    {
+      "name": "Other emergency admissions",
+      "type": "integer",
+      "description": "Emergency admissions not via any ED of the same provider; additive to all three via-A&E categories, not a subset of Other A&E department.",
+      "unit": "admissions",
+      "group": "emergency_admissions",
+      "constraints": {"required": true, "minimum": 0}
+    }
+  ],
+  "aggregation_rules": {
+    "row_selection": "provider_rows_only",
+    "formula_semantics": "Sum sum_fields across provider rows, then subtract the sum of subtract_fields. For percentage, divide that result by the sum of denominator_fields and multiply by 100 before rounding.",
+    "percentage_zero_denominator_result": null,
+    "percentage_round_decimal_places": 1
+  },
+  "aggregations": [
+    {
+      "id": "total_attendances",
+      "operation": "sum",
+      "unit": "attendances",
+      "sum_fields": [
+        "A&E attendances Type 1",
+        "A&E attendances Type 2",
+        "A&E attendances Other A&E Department",
+        "A&E attendances Booked Appointments Type 1",
+        "A&E attendances Booked Appointments Type 2",
+        "A&E attendances Booked Appointments Other Department"
+      ],
+      "subtract_fields": []
+    },
+    {
+      "id": "booked_attendances",
+      "operation": "sum",
+      "unit": "attendances",
+      "sum_fields": [
+        "A&E attendances Booked Appointments Type 1",
+        "A&E attendances Booked Appointments Type 2",
+        "A&E attendances Booked Appointments Other Department"
+      ],
+      "subtract_fields": []
+    },
+    {
+      "id": "attendances_over_4_hours",
+      "operation": "sum",
+      "unit": "attendances",
+      "sum_fields": [
+        "Attendances over 4hrs Type 1",
+        "Attendances over 4hrs Type 2",
+        "Attendances over 4hrs Other Department",
+        "Attendances over 4hrs Booked Appointments Type 1",
+        "Attendances over 4hrs Booked Appointments Type 2",
+        "Attendances over 4hrs Booked Appointments Other Department"
+      ],
+      "subtract_fields": []
+    },
+    {
+      "id": "attendances_within_4_hours",
+      "operation": "sum",
+      "unit": "attendances",
+      "sum_fields": [
+        "A&E attendances Type 1",
+        "A&E attendances Type 2",
+        "A&E attendances Other A&E Department",
+        "A&E attendances Booked Appointments Type 1",
+        "A&E attendances Booked Appointments Type 2",
+        "A&E attendances Booked Appointments Other Department"
+      ],
+      "subtract_fields": [
+        "Attendances over 4hrs Type 1",
+        "Attendances over 4hrs Type 2",
+        "Attendances over 4hrs Other Department",
+        "Attendances over 4hrs Booked Appointments Type 1",
+        "Attendances over 4hrs Booked Appointments Type 2",
+        "Attendances over 4hrs Booked Appointments Other Department"
+      ]
+    },
+    {
+      "id": "attendances_within_4_hours_percentage",
+      "operation": "percentage",
+      "unit": "percent",
+      "sum_fields": [
+        "A&E attendances Type 1",
+        "A&E attendances Type 2",
+        "A&E attendances Other A&E Department",
+        "A&E attendances Booked Appointments Type 1",
+        "A&E attendances Booked Appointments Type 2",
+        "A&E attendances Booked Appointments Other Department"
+      ],
+      "subtract_fields": [
+        "Attendances over 4hrs Type 1",
+        "Attendances over 4hrs Type 2",
+        "Attendances over 4hrs Other Department",
+        "Attendances over 4hrs Booked Appointments Type 1",
+        "Attendances over 4hrs Booked Appointments Type 2",
+        "Attendances over 4hrs Booked Appointments Other Department"
+      ],
+      "denominator_fields": [
+        "A&E attendances Type 1",
+        "A&E attendances Type 2",
+        "A&E attendances Other A&E Department",
+        "A&E attendances Booked Appointments Type 1",
+        "A&E attendances Booked Appointments Type 2",
+        "A&E attendances Booked Appointments Other Department"
+      ]
+    },
+    {
+      "id": "total_emergency_admissions",
+      "operation": "sum",
+      "unit": "admissions",
+      "sum_fields": [
+        "Emergency admissions via A&E - Type 1",
+        "Emergency admissions via A&E - Type 2",
+        "Emergency admissions via A&E - Other A&E department",
+        "Other emergency admissions"
+      ],
+      "subtract_fields": []
+    },
+    {
+      "id": "dta_delays_over_4_hours",
+      "operation": "sum",
+      "unit": "patients",
+      "sum_fields": [
+        "Patients who have waited 4-12 hs from DTA to admission",
+        "Patients who have waited 12+ hrs from DTA to admission"
+      ],
+      "subtract_fields": []
+    }
+  ]
+}

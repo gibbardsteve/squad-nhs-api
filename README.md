@@ -90,6 +90,42 @@ make help
 Python uses strict typing and Google-style module, class and function docstrings.
 Bandit scans application source; pytest assertions remain in tests.
 
+## Monthly published data
+
+Store original monthly NHS England MSitAE CSV files in `data/monthly/YYYY-MM.csv`.
+The November 2026 publication is [data/monthly/2026-11.csv](data/monthly/2026-11.csv).
+[data/metadata.json](data/metadata.json) defines all 22 exact column names, types,
+units, department groups, reporting clocks, source links and machine-readable
+aggregation formulas. Resource paths in the JSON are relative to its directory.
+
+These are published provider-level counts, not patient-level ECDS data. All
+18 numeric columns contain non-negative integer counts, not percentages.
+Organisation codes remain strings, including codes longer than three characters.
+Keep the raw `TOTAL` row but exclude it from provider sums to avoid double counting.
+The three ordinary and three booked attendance categories are additive. DTA
+delay bands measure time from the DTA clock, not arrival; the `12+ hrs` column
+begins at 12:00:01. The metadata explains the full clock and category rules.
+Do not apply supplementary ECDS suppression, rounding or minimum-attendance rules.
+
+To add a future month:
+
+1. Save the original published CSV as `data/monthly/YYYY-MM.csv`, without
+   rewriting headers, values, line endings or the summary row.
+2. Append a resource to `data/metadata.json` with its reporting month and exact
+   `Period` token, release date, original source and commentary URLs, SHA-256,
+   provider/summary row counts and reconciled published aggregates. Calculate the
+   hash with `shasum -a 256 data/monthly/YYYY-MM.csv`.
+3. Confirm the columns and definitions still match the metadata. For a changed
+   schema, review the definitions and increment `metadata_version`; do not guess
+   missing values or silently convert them to zero.
+4. Run `make check`. The data tests check every registered month for byte
+   integrity, column/types consistency, provider identity, summary reconciliation,
+   matching attendance/breach categories and published aggregation results.
+
+No data API endpoint or runtime ingestion is added: the existing demonstration
+endpoint still returns synthetic data. Monthly files are repository resources,
+not bundled into the application package or image.
+
 ## Extending the code
 
 The application is in `src/squad_nhs_api/app.py`; tests are in `tests/`.
@@ -101,7 +137,8 @@ See [SECURITY.md](SECURITY.md) for vulnerability reporting.
 ## Known limitations
 
 - The endpoint serves deterministic **demonstration data, not real NHS data**.
-  No external dataset, credentials, database or network integration is included.
+  Published monthly CSV snapshots are stored separately; no database, credentials,
+  live data-source integration or real-data endpoint is included.
 - This is a local development framework, not a production deployment.
   Authentication, rate limiting, TLS and deployment infrastructure are not included.
 - Swagger UI and ReDoc load FastAPI's default assets from public CDNs, so the
